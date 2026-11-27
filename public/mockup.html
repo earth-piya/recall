@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rust &amp; Bone — mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #241f1c;
+    --surface:   #302823;
+    --surface-2: #3a3029;
+    --border:    #4d413b;
+    --text:      #ece0cf;
+    --muted:     #a99e90;
+    --brand:     #b5533c;
+    --brand-deep:#8f3f2e;
+    --correct:   #8a9a5b;
+    --missed:    #c65f3f;
+    --ochre:     #cc9a4b;
+
+    --pixel: "Press Start 2P", monospace;
+    --body:  "VT323", monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    font-size: 21px;
+    line-height: 1.35;
+    padding: 32px 20px 80px;
+    position: relative;
+    image-rendering: pixelated;
+  }
+  /* CRT scanlines + warm vignette */
+  body::after {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; z-index: 100;
+    background:
+      repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0px, rgba(0,0,0,0.16) 1px, transparent 2px, transparent 4px),
+      radial-gradient(circle at 50% 40%, transparent 55%, rgba(0,0,0,0.5) 120%);
+    mix-blend-mode: multiply;
+  }
+
+  .wrap { max-width: 760px; margin: 0 auto; }
+
+  h1.title {
+    font-family: var(--pixel);
+    font-size: 26px;
+    line-height: 1.4;
+    color: var(--text);
+    text-shadow: 4px 4px 0 var(--brand-deep);
+    margin: 0 0 4px;
+  }
+  .title .dot { color: var(--brand); }
+  .tagline { color: var(--muted); font-size: 20px; letter-spacing: 1px; margin-bottom: 28px; }
+
+  .section-label {
+    font-family: var(--pixel);
+    font-size: 10px;
+    color: var(--ochre);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin: 34px 0 12px;
+  }
+
+  /* ---- palette swatches ---- */
+  .swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .swatch {
+    border: 2px solid var(--border);
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.35);
+  }
+  .swatch .chip { height: 56px; }
+  .swatch .meta { padding: 6px 8px; background: var(--surface); font-size: 16px; }
+  .swatch .name { display: block; color: var(--text); }
+  .swatch .hex { display: block; color: var(--muted); font-size: 14px; }
+
+  /* ---- panels / cards ---- */
+  .panel, .card {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.35);
+    padding: 22px;
+  }
+  .card { border-color: var(--brand-deep); box-shadow: 6px 6px 0 var(--brand-deep); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  @media (max-width: 680px) { .grid2 { grid-template-columns: 1fr; } .swatches { grid-template-columns: repeat(3,1fr);} }
+
+  /* ---- stats strip ---- */
+  .stats { display: grid; grid-template-columns: repeat(5,1fr); gap: 10px; }
+  .stat {
+    background: var(--surface); border: 2px solid var(--border);
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.35);
+    text-align: center; padding: 12px 4px;
+  }
+  .stat b { font-family: var(--pixel); font-size: 15px; color: var(--text); display: block; }
+  .stat span { font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  /* ---- card contents ---- */
+  .badges { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .badge {
+    font-family: var(--pixel); font-size: 9px; letter-spacing: 1px;
+    padding: 5px 8px; border: 2px solid var(--brand); color: var(--brand);
+    background: rgba(181,83,60,0.08);
+  }
+  .badge.dim { border-color: var(--border); color: var(--muted); background: transparent; }
+  .badge.warn { border-color: var(--ochre); color: var(--ochre); }
+
+  .question { font-size: 24px; margin-bottom: 16px; }
+  .prompt-hint { color: var(--muted); font-size: 19px; margin-bottom: 18px; }
+
+  pre.code {
+    background: #1b1714; color: #e7d8bf; border: 2px solid var(--border);
+    padding: 12px 14px; overflow-x: auto; font-family: var(--body); font-size: 19px;
+    line-height: 1.3; margin: 12px 0;
+  }
+  code.inline { background: #1b1714; border: 1px solid var(--border); padding: 0 6px; color: var(--ochre); }
+
+  .answer {
+    background: var(--surface-2); border: 2px dashed var(--border);
+    padding: 14px; margin-bottom: 16px;
+  }
+  .answer-label { font-family: var(--pixel); font-size: 9px; color: var(--ochre); letter-spacing: 1px; margin-bottom: 8px; }
+  .answer-text { font-size: 21px; }
+  .hint { margin-top: 10px; color: var(--muted); font-size: 18px; }
+
+  /* ---- buttons ---- */
+  .actions { display: flex; gap: 12px; justify-content: flex-end; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  .btn {
+    font-family: var(--pixel); font-size: 11px; letter-spacing: 1px;
+    background: var(--surface-2); color: var(--text);
+    border: 2px solid var(--border); box-shadow: 4px 4px 0 rgba(0,0,0,0.4);
+    padding: 12px 16px; cursor: pointer;
+    transition: transform .04s, box-shadow .04s;
+  }
+  .btn:active { transform: translate(4px,4px); box-shadow: 0 0 0 rgba(0,0,0,0.4); }
+  .btn kbd { font-family: var(--body); font-size: 15px; margin-left: 8px; opacity: .8; }
+  .btn.primary { background: var(--brand); border-color: var(--brand-deep); box-shadow: 4px 4px 0 var(--brand-deep); color: #fff2e6; }
+  .btn.correct { background: var(--correct); border-color: #5f6e3f; box-shadow: 4px 4px 0 #5f6e3f; color: #17200c; }
+  .btn.wrong   { background: var(--missed); border-color: var(--brand-deep); box-shadow: 4px 4px 0 var(--brand-deep); color: #fff2e6; }
+
+  /* ---- feedback banners ---- */
+  .feedback {
+    font-family: var(--pixel); font-size: 12px; letter-spacing: 1px;
+    padding: 12px 14px; margin-bottom: 16px; border: 2px solid;
+  }
+  .feedback.ok  { color: var(--correct); border-color: var(--correct); background: rgba(138,154,91,0.1); }
+  .feedback.no  { color: var(--missed);  border-color: var(--missed);  background: rgba(198,95,63,0.12); }
+
+  .progress-line { display: flex; justify-content: space-between; color: var(--muted); font-size: 18px; margin-bottom: 12px; }
+  .progress-line .score b { font-family: var(--pixel); font-size: 12px; }
+  .ok-t { color: var(--correct); } .no-t { color: var(--missed); }
+
+  .note { color: var(--muted); font-size: 18px; margin-top: 40px; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1 class="title">DEV RECALL<span class="dot">_</span></h1>
+  <div class="tagline">rust &amp; bone — retro / pixel mockup · not the real app yet</div>
+
+  <div class="section-label">the palette</div>
+  <div class="swatches">
+    <div class="swatch"><div class="chip" style="background:#241f1c"></div><div class="meta"><span class="name">bg</span><span class="hex">#241f1c</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#302823"></div><div class="meta"><span class="name">surface</span><span class="hex">#302823</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#b5533c"></div><div class="meta"><span class="name">brand</span><span class="hex">#b5533c</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#c65f3f"></div><div class="meta"><span class="name">missed</span><span class="hex">#c65f3f</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#cc9a4b"></div><div class="meta"><span class="name">ochre</span><span class="hex">#cc9a4b</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#8a9a5b"></div><div class="meta"><span class="name">correct</span><span class="hex">#8a9a5b</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#8f3f2e"></div><div class="meta"><span class="name">deep</span><span class="hex">#8f3f2e</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#4d413b"></div><div class="meta"><span class="name">border</span><span class="hex">#4d413b</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#a99e90"></div><div class="meta"><span class="name">muted</span><span class="hex">#a99e90</span></div></div>
+    <div class="swatch"><div class="chip" style="background:#ece0cf"></div><div class="meta"><span class="name">text</span><span class="hex">#ece0cf</span></div></div>
+  </div>
+
+  <div class="section-label">study — start screen</div>
+  <div class="stats">
+    <div class="stat"><b>7</b><span>due</span></div>
+    <div class="stat"><b>3</b><span>learned</span></div>
+    <div class="stat"><b>12</b><span>seen</span></div>
+    <div class="stat"><b>28</b><span>total</span></div>
+    <div class="stat"><b>5🔥</b><span>streak</span></div>
+  </div>
+
+  <div class="section-label">study — question (front)</div>
+  <div class="card">
+    <div class="progress-line"><span>3 / 12</span><span class="score"><b class="ok-t">✓ 2</b> &nbsp; <b class="no-t">✗ 1</b></span></div>
+    <div class="badges">
+      <span class="badge">Go · concurrency</span>
+      <span class="badge dim">easy</span>
+    </div>
+    <div class="question">What does this print, and in what order?</div>
+    <pre class="code">func main() {
+    defer fmt.Println("A")
+    defer fmt.Println("B")
+    fmt.Println("C")
+}</pre>
+    <div class="prompt-hint">Try to recall the answer, then check.</div>
+    <div class="actions">
+      <button class="btn primary">SHOW ANSWER <kbd>space</kbd></button>
+    </div>
+  </div>
+
+  <div class="section-label">study — answer + grading (back)</div>
+  <div class="card">
+    <div class="badges">
+      <span class="badge">Go · concurrency</span>
+      <span class="badge dim">easy</span>
+    </div>
+    <div class="question">What does this print, and in what order?</div>
+    <div class="answer">
+      <div class="answer-label">answer</div>
+      <div class="answer-text">Prints <code class="inline">C</code>, then <code class="inline">B</code>, then <code class="inline">A</code>. Deferred calls run when the function returns, in LIFO order.</div>
+      <div class="hint">Hint: defers are tied to function return, not block scope.</div>
+    </div>
+    <div class="actions">
+      <button class="btn wrong">I MISSED IT <kbd>1</kbd></button>
+      <button class="btn correct">I GOT IT <kbd>2</kbd></button>
+    </div>
+  </div>
+
+  <div class="section-label">feedback banners</div>
+  <div class="grid2">
+    <div class="panel">
+      <div class="feedback ok">✓ GOT IT — NEXT REVIEW IN 8 DAYS</div>
+      <div class="actions"><button class="btn primary">CONTINUE <kbd>space</kbd></button></div>
+    </div>
+    <div class="panel">
+      <div class="feedback no">✗ MISSED — BACK AGAIN SHORTLY</div>
+      <div class="actions"><button class="btn primary">CONTINUE <kbd>space</kbd></button></div>
+    </div>
+  </div>
+
+  <div class="note">↑ click the buttons — they "clunk" down when pressed.</div>
+
+</div>
+</body>
+</html>
