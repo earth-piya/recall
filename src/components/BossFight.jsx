@@ -109,6 +109,8 @@ export default function BossFight({ initialQueue, bank, onGrade, onExit }) {
   // keyboard: 1-4 pick, space continue
   useEffect(() => {
     const onKey = (e) => {
+      if (e.target.closest('input, textarea, select, [contenteditable="true"]')) return
+      if ((e.key === ' ' || e.key === 'Enter') && e.target.closest('button, a')) return
       if (ending) {
         if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); onExit(summary()) }
         return

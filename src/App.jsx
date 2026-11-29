@@ -169,6 +169,9 @@ export default function App() {
   useEffect(() => {
     if (screen !== 'studying') return
     const onKey = (e) => {
+      // Let focused controls keep their normal keyboard behavior.
+      if (e.target.closest('input, textarea, select, [contenteditable="true"]')) return
+      if ((e.key === ' ' || e.key === 'Enter') && e.target.closest('button, a')) return
       if (e.key === ' ' || e.key === 'Enter') {
         e.preventDefault()
         if (feedback) continueNext()
